@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Natural Log Derivative Practice Applet</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #44464d;
+      --muted: #656a74;
+      --panel: #e8edf7;
+      --line: #6278b7;
+      --button: #24458f;
+      --button-hover: #1d397a;
+      --paper: #ffffff;
+      --answer: #2f5f52;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      background: #f4f6f9;
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 10px;
+    }
+
+    .applet {
+      width: min(1210px, 100%);
+      min-height: min(480px, calc(100vh - 20px));
+      display: grid;
+      grid-template-rows: 132px minmax(150px, auto) 1fr;
+      border: 2px solid #888d95;
+      background: var(--paper);
+      overflow: hidden;
+    }
+
+    .band {
+      display: grid;
+      align-items: center;
+      padding: clamp(24px, 3.8vw, 48px);
+      background: var(--panel);
+    }
+
+    .top {
+      border-bottom: 3px solid var(--line);
+    }
+
+    .question-band {
+      display: grid;
+      align-items: center;
+      padding: clamp(30px, 4.5vw, 54px);
+      border-bottom: 3px solid var(--line);
+      background: #fff;
+    }
+
+    .answer-band {
+      align-content: start;
+      gap: 22px;
+      min-height: 190px;
+    }
+
+    button {
+      justify-self: start;
+      min-height: 54px;
+      padding: 9px 22px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--button);
+      color: #fff;
+      font: 700 clamp(1.15rem, 2.5vw, 2rem) Arial, Helvetica, sans-serif;
+      letter-spacing: 0;
+      cursor: pointer;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    button:hover {
+      background: var(--button-hover);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 4px solid rgba(36, 69, 143, 0.28);
+      outline-offset: 3px;
+    }
+
+    .question {
+      margin: 0;
+      font: 700 clamp(1.45rem, 3vw, 2.35rem) Georgia, "Times New Roman", serif;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .math {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      white-space: nowrap;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      width: fit-content;
+      color: var(--ink);
+      font: 700 clamp(1.25rem, 2.6vw, 2.15rem) Arial, Helvetica, sans-serif;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle input {
+      width: clamp(46px, 5vw, 56px);
+      height: clamp(46px, 5vw, 56px);
+      margin: 0;
+      accent-color: var(--button);
+      cursor: pointer;
+    }
+
+    .answer {
+      display: none;
+      max-width: 1040px;
+      padding-left: clamp(64px, 7vw, 100px);
+      color: var(--answer);
+      font-size: clamp(1.15rem, 2.1vw, 1.8rem);
+      line-height: 1.45;
+    }
+
+    .answer.visible {
+      display: grid;
+      gap: 12px;
+    }
+
+    .answer-line {
+      font: 700 clamp(1.35rem, 2.55vw, 2.1rem) Georgia, "Times New Roman", serif;
+      font-style: italic;
+    }
+
+    .note {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.55vw, 1.25rem);
+    }
+
+    .frac {
+      display: inline-grid;
+      grid-template-rows: auto auto;
+      align-items: center;
+      justify-items: center;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    .frac .top-frac {
+      width: 100%;
+      padding: 0 7px 4px;
+      border-bottom: 2px solid currentColor;
+      text-align: center;
+    }
+
+    .frac .bottom-frac {
+      padding: 4px 7px 0;
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 6px;
+      }
+
+      .applet {
+        grid-template-rows: auto auto 1fr;
+      }
+
+      .band,
+      .question-band {
+        padding: 22px;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .answer {
+        padding-left: 0;
+      }
+
+      .math {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="applet" aria-label="Natural logarithm derivative practice">
+    <section class="band top">
+      <button id="newQuestion" type="button">Click here for a new question</button>
+    </section>
+
+    <section class="question-band" aria-live="polite">
+      <p class="question" id="questionText">What is the derivative of <span class="math">y = 6 ln(4x + 7)</span> ?</p>
+    </section>
+
+    <section class="band answer-band">
+      <label class="toggle">
+        <input id="showAnswer" type="checkbox" aria-controls="answerBox">
+        <span>Show the answer</span>
+      </label>
+
+      <div class="answer" id="answerBox" aria-live="polite">
+        <div class="answer-line" id="answerText"></div>
+        <p class="note" id="reasonText"></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const questionText = document.querySelector("#questionText");
+    const answerText = document.querySelector("#answerText");
+    const reasonText = document.querySelector("#reasonText");
+    const answerBox = document.querySelector("#answerBox");
+    const showAnswer = document.querySelector("#showAnswer");
+    const newQuestion = document.querySelector("#newQuestion");
+
+    const state = {
+      a: 4,
+      b: 7,
+      k: 6
+    };
+
+    function randomChoice(values) {
+      return values[Math.floor(Math.random() * values.length)];
+    }
+
+    function generateQuestion() {
+      const aValues = [-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      const bValues = [-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      const kValues = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+      state.a = randomChoice(aValues);
+      state.b = randomChoice(bValues);
+      state.k = randomChoice(kValues);
+      showAnswer.checked = false;
+      render();
+    }
+
+    function signedNumber(value) {
+      return value > 0 ? `+ ${value}` : `- ${Math.abs(value)}`;
+    }
+
+    function linearText() {
+      const aPart = state.a === 1 ? "x" : state.a === -1 ? "-x" : `${state.a}x`;
+      return `${aPart} ${signedNumber(state.b)}`;
+    }
+
+    function functionHtml() {
+      return `y = ${state.k} ln(${linearText()})`;
+    }
+
+    function fractionHtml(numerator, denominator) {
+      return `<span class="frac"><span class="top-frac">${numerator}</span><span class="bottom-frac">${denominator}</span></span>`;
+    }
+
+    function derivativeHtml() {
+      const numerator = state.k * state.a;
+      return `<span class="frac" aria-label="dy over dx"><span class="top-frac">dy</span><span class="bottom-frac">dx</span></span> = ${fractionHtml(numerator, linearText())}`;
+    }
+
+    function render() {
+      questionText.innerHTML = `What is the derivative of <span class="math">${functionHtml()}</span> ?`;
+      answerText.innerHTML = derivativeHtml();
+      reasonText.innerHTML = `Use the chain rule: multiply ${state.k} by the derivative of ${linearText()}, which is ${state.a}.`;
+      answerBox.classList.toggle("visible", showAnswer.checked);
+    }
+
+    newQuestion.addEventListener("click", generateQuestion);
+    showAnswer.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
